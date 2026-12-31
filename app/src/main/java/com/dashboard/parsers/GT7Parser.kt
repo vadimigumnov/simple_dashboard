@@ -1,6 +1,7 @@
-package com.dashboard
+package com.dashboard.parsers
 
 import android.util.Log
+import com.dashboard.Salsa20
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -160,7 +161,7 @@ class GT7Parser {
                                 val throttlePhysical = buffer.get(0x13C).toInt() and 0xFF
                                 val isTcInAction = (throttlePhysical - throttleFiltered) > 5
 
-                                // preparing laptimes
+                                // preparing laptime
                                 val currentTimeLocal = System.currentTimeMillis()
                                 val deltaTime = currentTimeLocal - lastPacketReceivedTime
                                 lastPacketReceivedTime = currentTimeLocal
@@ -168,7 +169,6 @@ class GT7Parser {
 
                                 val time2 = buffer.getInt(0x78)
                                 val time1 = buffer.getInt(0x7C)
-                                // val timeOfDayProgression = buffer.getInt(0x80)
                                 if (currentLapCount != lastLapCount || time1 != lastLapTimeLast) {
                                     lastLapCount = currentLapCount
                                     lastLapTimeLast = time1
@@ -179,7 +179,7 @@ class GT7Parser {
                                     val safeDelta = if (deltaTime in 1..1000) deltaTime else 0L
 
                                     val isWaitingForGreenLight =
-                                        (currentLapCount == 1 && time1 == -1 && finalSpeed < 1f)
+                                        (currentLapCount == 1 && time1 == -1)
 
                                     if (!isWaitingForGreenLight) {
                                         currentLapTime += safeDelta

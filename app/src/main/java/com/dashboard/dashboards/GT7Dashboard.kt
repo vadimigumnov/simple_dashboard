@@ -1,4 +1,4 @@
-package com.dashboard
+package com.dashboard.dashboards
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -15,23 +15,24 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+
+import com.dashboard.DashboardViewModel
+import com.dashboard.components.RpmGauge
+import com.dashboard.components.ShiftLights
+import com.dashboard.formatTime
+import com.dashboard.IndicatorLight
 
 class GT7Dashboard {
     @Composable
@@ -63,48 +64,9 @@ class GT7Dashboard {
             label = "BlinkAlpha"
         )
 
-        val dotColors = remember {
-            listOf(
-                Color(0xFF00FF00),
-                Color(0xFF00FF00),
-                Color(0xFF00FF00),
-                Color(0xFF00FF00),
-                Color(0xFF00FF00),
-                Color(0xFF00FF00), // 1-6
-                Color(0xFFFF0000),
-                Color(0xFFFF0000),
-                Color(0xFFFF0000),
-                Color(0xFFFF0000),
-                Color(0xFFFF0000),
-                Color(0xFFFF0000), // 7-12
-                Color(0xFF0000FF),
-                Color(0xFF0000FF),
-                Color(0xFF0000FF),
-                Color(0xFF0000FF) // 13-16
-            )
-        }
-
         val bgColor = when {
             isWarningLightActive -> Color(0xFFFF0000).copy(alpha = blinkAlpha)
             else -> Color(0xFF2C2C2C)
-        }
-
-        @Composable
-        fun IndicatorLight(text: String, isActive: Boolean, activeColor: Color) {
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(if (isActive) activeColor else Color(0xFF2C2C2C))
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = text,
-                    color = if (isActive) Color.Black else Color(0xFF555555),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp
-                )
-            }
         }
 
         Box(
@@ -120,32 +82,12 @@ class GT7Dashboard {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                        verticalAlignment = CenterVertically
-                    ) {
-                        val rpmPerDot = (shiftPoint - minRpmLights) / 16f
-
-                        repeat(16) { index ->
-                            val dotThreshold = minRpmLights + (index * rpmPerDot)
-                            val isDotActive = rpmValue >= dotThreshold
-
-                            val finalColor = when {
-                                isShiftLightActive -> Color(0xFF0000FF).copy(alpha = blinkAlpha)
-                                isDotActive -> dotColors[index]
-                                else -> Color(0xFF242424)
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .size(24.dp)
-                                    .clip(CircleShape)
-                                    .background(finalColor)
-                            )
-                        }
-                    }
+                    ShiftLights(
+                        shiftPoint = shiftPoint,
+                        minRpmLights = minRpmLights,
+                        rpmProvider = { rpmValue },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
 
                 Row(
@@ -190,21 +132,7 @@ class GT7Dashboard {
                             modifier = Modifier.height(20.dp)
                         )
                     }
-                    // Gear
-                    Column(
-                        modifier = Modifier
-                            .padding(horizontal = 24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(
-                            text = currentGear,
-                            color = if (currentGear == "R") Color(0xFFFF0000) else Color.White,
-                            fontSize = 300.sp,
-                            fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.SansSerif,
-                            textAlign = TextAlign.Center
-                        )
-                    }
+
                     // Lap Time
                     Column(
                         modifier = Modifier

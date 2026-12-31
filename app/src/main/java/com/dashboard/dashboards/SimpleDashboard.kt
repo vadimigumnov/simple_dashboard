@@ -1,6 +1,5 @@
-package com.dashboard
+package com.dashboard.dashboards
 
-import android.annotation.SuppressLint
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -18,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,6 +36,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
+
+import com.dashboard.DashboardViewModel
+import com.dashboard.formatTime
+import com.dashboard.IndicatorLight
 
 class SimpleDashboard {
     @Composable
@@ -109,24 +111,6 @@ class SimpleDashboard {
             val bgColor = when {
                 isWarningLightActive -> Color(0xFFFF0000).copy(alpha = blinkAlpha)
                 else -> Color(0xFF2C2C2C)
-            }
-
-            @Composable
-            fun IndicatorLight(text: String, isActive: Boolean, activeColor: Color) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(if (isActive) activeColor else Color(0xFF2C2C2C))
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = text,
-                        color = if (isActive) Color.Black else Color(0xFF555555),
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp
-                    )
-                }
             }
 
             Box(

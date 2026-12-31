@@ -1,4 +1,4 @@
-package com.dashboard
+package com.dashboard.parsers
 
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
